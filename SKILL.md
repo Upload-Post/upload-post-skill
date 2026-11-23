@@ -200,7 +200,7 @@ Parameters:
 | Telegram | ✓ | ✓ | ✓ | ✓ |
 | Google Business | ✓ | ✓ | ✓ | - |
 
-**Messaging only (not an `/upload` destination):** WhatsApp, through the DM endpoints (`platform=whatsapp`); see [Direct Messages](#direct-messages-instagram-bluesky-whatsapp). Facebook Messenger (`platform=facebook`) is in limited rollout, enabled on request (otherwise `403 messenger_not_enabled`).
+**Messaging only (not an `/upload` destination):** WhatsApp, through the DM endpoints (`platform=whatsapp`); see [Direct Messages](#direct-messages-instagram-bluesky-whatsapp).
 
 ## Upload History
 
@@ -381,7 +381,6 @@ curl -X POST "https://api.upload-post.com/api/uploadposts/dms/send" \
 - Outside the window only an approved `template` goes out (`400 whatsapp_template_required`, then `dm_window_blocked` for free text until they write again). Templates: `GET /dms/templates?platform=whatsapp&user=`, `POST` `{platform, user, name, category (UTILITY|MARKETING|AUTHENTICATION), language, body + examples | components}` (starts `PENDING`), `DELETE ?name=`.
 - Conversations (`GET /dms/conversations?platform=whatsapp&user=`): only messages since the number was connected, kept 90 days; each chat has `window_open_until`. Received media come as `media_id`: download with `GET /dms/media?platform=whatsapp&user=&media_id=`; upload a file to send with `POST /dms/media` (multipart `file`).
 - Errors: `400 whatsapp_not_connected`, `whatsapp_invalid_recipient`, `whatsapp_undeliverable`, `whatsapp_invalid_request`, `whatsapp_api_error`; `401 whatsapp_reauth_required` (reconnect); `429` daily DM limit (shared with Instagram), `dm_rate_limited`, `dm_send_in_progress`; `502 whatsapp_unreachable`. Docs: https://docs.upload-post.com/api/whatsapp-dms
-- **Messenger** (`platform: "facebook"`) uses the same endpoints but is in limited rollout (on request): accounts without access get `403 messenger_not_enabled`; no plan, setting or reconnect turns it on.
 
 ## AutoDM: Account-Wide Instagram Rules
 

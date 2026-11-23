@@ -170,8 +170,6 @@ WhatsApp is not a publishing destination: it never goes in `platform[]` of `/upl
 
 Connect: dashboard or white-label connect page, Meta's Embedded Signup. Webhook: `dm_received` with `platform: "whatsapp"`. Full reference: https://docs.upload-post.com/api/whatsapp-dms
 
-Facebook Messenger (`platform: "facebook"` on the same endpoints) is in limited rollout, enabled on request (`403 messenger_not_enabled` otherwise): https://docs.upload-post.com/api/messenger-dms
-
 ## Common Parameters (All Platforms)
 
 | Parameter | Type | Description |
