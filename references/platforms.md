@@ -180,9 +180,11 @@ A phone number bought inside Upload-Post (paid plans, $3-$30/month) is not a pub
 | `POST /api/uploadposts/phone-numbers/purchase` · `GET/POST /kyc` | Buy (terms + `end_user` identity; `202 kyc_required` when documents are needed) |
 | `GET /api/uploadposts/phone-numbers` · `/<id>` · `DELETE /<id>?confirm=true` | List, read, release (final) |
 | `POST /<id>/sms` · `GET /<id>/messages` · `GET /<id>/calls` · `GET /<id>/codes` | SMS, call log with transcripts, one-time codes (last 30 min) |
+| `GET / POST /<id>/remediate` · `POST /<id>/remediate/reply` | Fix a declined identity review (payment kept 30 days, no second charge), reply to the reviewer |
+| `POST / GET /kyc/share` · `DELETE /kyc/share/<link_id>` | White-label identity link for your customer (number bought on your account) |
 | `PATCH /<id>/voice` · `POST /<id>/whatsapp/prepare` · `GET /<id>/port-out` · `GET /usage` | Forwarding/voicemail, WhatsApp verification window (30 min), move to another carrier, billable usage |
 
-Webhooks (opt-in): `sms_received`, `call_received`, `voicemail_received`, `phone_number_activated`, `phone_number_declined`, `phone_number_released`, `phone_number_port_out`. Full reference: https://docs.upload-post.com/api/phone-numbers
+Webhooks (opt-in): `sms_received`, `call_received`, `voicemail_received`, `phone_number_activated`, `phone_number_declined`, `phone_number_released`, `phone_number_port_out`, `phone_number_kyc_comment`, `phone_number_kyc_resubmitted`. Full reference: https://docs.upload-post.com/api/phone-numbers
 
 ## Common Parameters (All Platforms)
 
