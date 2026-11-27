@@ -29,6 +29,7 @@ A skill for AI agents (Claude Code, Clawdbot, etc.) to upload content to social 
 - Upload history tracking
 - Comments and replies (Instagram, Facebook, LinkedIn, TikTok, Threads, YouTube)
 - Instagram, Bluesky, Telegram and WhatsApp direct messages (WhatsApp Business: templates outside the 24-hour window, received media)
+- Upload-Post phone numbers: buy a number (paid plans) to connect WhatsApp, receive and send SMS, forward calls and take voicemail; verification codes by API
 - Account-wide Instagram AutoDM rules (every post, story replies, story mentions, keyword DMs)
 - Webhooks with automatic retries, a 7-day delivery log and redelivery; extra webhook subscriptions per integration (not generally available yet)
 - LinkedIn mentions and company Page lookup

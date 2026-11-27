@@ -170,6 +170,20 @@ WhatsApp is not a publishing destination: it never goes in `platform[]` of `/upl
 
 Connect: dashboard or white-label connect page, Meta's Embedded Signup. Webhook: `dm_received` with `platform: "whatsapp"`. Full reference: https://docs.upload-post.com/api/whatsapp-dms
 
+## Upload-Post phone numbers (not a platform)
+
+A phone number bought inside Upload-Post (paid plans, $3-$30/month) is not a publishing destination either: it never goes in `platform[]`. Use it to connect WhatsApp (choose **Phone call** in Meta's window; the code appears in the dashboard and in `GET /codes`), receive and send SMS, forward calls and take voicemail. No emergency calls (112/911).
+
+| Endpoint | Use |
+|----------|-----|
+| `GET /api/uploadposts/phone-numbers/config` · `/countries` · `/available` | Availability, prices per country/type, numbers on sale |
+| `POST /api/uploadposts/phone-numbers/purchase` · `GET/POST /kyc` | Buy (terms + `end_user` identity; `202 kyc_required` when documents are needed) |
+| `GET /api/uploadposts/phone-numbers` · `/<id>` · `DELETE /<id>?confirm=true` | List, read, release (final) |
+| `POST /<id>/sms` · `GET /<id>/messages` · `GET /<id>/calls` · `GET /<id>/codes` | SMS, call log with transcripts, one-time codes (last 30 min) |
+| `PATCH /<id>/voice` · `POST /<id>/whatsapp/prepare` · `GET /<id>/port-out` · `GET /usage` | Forwarding/voicemail, WhatsApp verification window (30 min), move to another carrier, billable usage |
+
+Webhooks (opt-in): `sms_received`, `call_received`, `voicemail_received`, `phone_number_activated`, `phone_number_declined`, `phone_number_released`, `phone_number_port_out`. Full reference: https://docs.upload-post.com/api/phone-numbers
+
 ## Common Parameters (All Platforms)
 
 | Parameter | Type | Description |
