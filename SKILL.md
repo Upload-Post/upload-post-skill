@@ -432,6 +432,21 @@ curl -X POST "https://api.upload-post.com/api/uploadposts/phone-numbers/purchase
 - **Webhooks** (opt-in in `webhook_events`): `sms_received`, `call_received`, `voicemail_received`, `phone_number_activated`, `phone_number_declined`, `phone_number_released`, `phone_number_port_out`, `phone_number_kyc_comment` (the reviewer wrote), `phone_number_kyc_resubmitted` (`platform: "phone"`, `account_id` = number id).
 - Terms: https://docs.upload-post.com/resources/phone-number-terms. Docs: https://docs.upload-post.com/api/phone-numbers
 
+## AutoDM on one post (Instagram, Facebook and public auto-replies)
+
+`POST /api/uploadposts/autodms/start` watches one post: Instagram answers each matching comment with a private DM; TikTok, YouTube, Threads and Bluesky with a public reply. On Facebook pick `reply_mode`: `public_reply` (default), `private_reply` (ONE private Messenger message from the Page per comment, within 7 days of it, never to the Page's own comments; optional `buttons` `[{title, url}]`, max 3) or `both` (plus `public_reply_message` under the comment).
+
+```bash
+curl -X POST "https://api.upload-post.com/api/uploadposts/autodms/start" \
+  -H "Authorization: Apikey YOUR_API_KEY" -H "Content-Type: application/json" \
+  -d '{"platform": "facebook", "profile_username": "mybrand", "post_id": "PAGEID_POSTID",
+       "reply_mode": "both", "trigger_keywords": ["LINK"],
+       "reply_message": "Here is the link: https://example.com",
+       "public_reply_message": "Sent you the link in Messenger!"}'
+```
+
+A Facebook connection older than Messenger (before 11 December 2026) logs `messenger_reconnect_required` (`GET /autodms/logs?monitor_id=`, and `private_reply_error` in `GET /autodms/status`); a `private_reply` monitor stops with that `stop_reason`. Reconnect Facebook on the profile and start it again. Docs: https://docs.upload-post.com/api/autodms
+
 ## AutoDM: Account-Wide Instagram Rules
 
 One rule answers with a DM every comment on any post or reel of the Instagram account (present and future), plus story replies, story mentions and DMs with a keyword. Rules never expire, do not count towards the 2 per-post monitors per profile per day, and run from Meta webhooks only.
