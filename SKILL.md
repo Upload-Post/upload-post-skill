@@ -60,7 +60,7 @@ The `user` parameter in all endpoints refers to your **profile name** (not usern
 | `/uploadposts/dms/templates` | GET / POST / DELETE | WhatsApp message templates (list, create, delete) |
 | `/uploadposts/dms/media` | GET / POST | WhatsApp media: download a received file (`media_id`) / upload one to send; Messenger: upload a file (`attachment_id`) |
 | `/uploadposts/phone-numbers` | GET | Your Upload-Post phone numbers (`/config`, `/countries`, `/available`, `/purchase`, `/kyc`, `/usage`; per number `/<id>`, `/sms`, `/messages`, `/calls`, `/codes`, `/voice`, `/whatsapp/prepare`, `/port-out`, `/remediate`; KYC links `/kyc/share`) |
-| `/uploadposts/autodms/rules` | GET / POST | List / create account-wide Instagram AutoDM rules |
+| `/uploadposts/autodms/rules` | GET / POST | List / create account-wide AutoDM rules (Instagram account or Facebook Page) |
 | `/uploadposts/autodms/rules/pause` · `resume` · `delete` | POST | Manage a rule (`{"rule_id": ...}`) |
 | `/uploadposts/users/notifications` | GET / POST | Webhook URL and events |
 | `/uploadposts/webhooks/deliveries` | GET | Webhook delivery log (7 days) |
@@ -447,7 +447,7 @@ curl -X POST "https://api.upload-post.com/api/uploadposts/autodms/start" \
 
 A Facebook connection older than Messenger (before 11 December 2026) logs `messenger_reconnect_required` (`GET /autodms/logs?monitor_id=`, and `private_reply_error` in `GET /autodms/status`); a `private_reply` monitor stops with that `stop_reason`. Reconnect Facebook on the profile and start it again. Docs: https://docs.upload-post.com/api/autodms
 
-## AutoDM: Account-Wide Instagram Rules
+## AutoDM: Account-Wide Rules (Instagram, Facebook Pages)
 
 One rule answers with a DM every comment on any post or reel of the Instagram account (present and future), plus story replies, story mentions and DMs with a keyword. Rules never expire, do not count towards the 2 per-post monitors per profile per day, and run from Meta webhooks only.
 
@@ -471,6 +471,17 @@ curl -X POST "https://api.upload-post.com/api/uploadposts/autodms/rules" \
 - `POST /api/uploadposts/autodms/rules/pause|resume|delete` with `{"rule_id": "rule_..."}`.
 - Limits: 10 rules per Instagram account; a post with its own monitor is answered by that monitor; 25 DMs per account every 15 minutes plus the plan's daily DM allowance; overflow is queued up to 24 h. Uncertain sends are never repeated (`stats.unknown_outcome`).
 - Errors: `502 webhook_subscription_failed` (reconnect Instagram), `409 duplicate_rule` / `rule_limit_reached` / `rule_creation_in_progress` / `rule_stopped`, `503 account_rules_disabled`.
+
+Facebook Pages: `"platform": "facebook"` watches every post of the profile's Facebook Page and answers each new top-level comment (only the `comment` trigger) by `reply_mode`: `private_reply` (default, one private Messenger message from the Page per comment, within 7 days), `public_reply` or `both` (plus `public_reply_message`). `reply_message` up to 2,000 characters (640 with `buttons`). Pass `page_id` (`GET /api/uploadposts/facebook/pages?profile=`) when the connection manages several Pages, otherwise `messenger_page_unresolved`; `403 messenger_reconnect_required` means reconnect Facebook. Up to 10 rules per Page.
+
+```bash
+curl -X POST "https://api.upload-post.com/api/uploadposts/autodms/rules" \
+  -H "Authorization: Apikey YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"profile_username": "profile_name", "platform": "facebook", "page_id": "1234567890",
+       "reply_message": "Here is your free guide!", "reply_mode": "both",
+       "public_reply_message": "Sent you the link in Messenger!"}'
+```
 
 ## Telegram (your own bot)
 
