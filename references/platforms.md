@@ -170,6 +170,8 @@ WhatsApp is not a publishing destination: it never goes in `platform[]` of `/upl
 
 Connect: dashboard or white-label connect page, Meta's Embedded Signup. Webhook: `dm_received` with `platform: "whatsapp"`. Full reference: https://docs.upload-post.com/api/whatsapp-dms
 
+Facebook Messenger (`platform: "facebook"` on the same DM endpoints) answers the Messenger inbox of the profile's Facebook Page: `recipient_id` is the PSID, text up to 2,000 characters, attachments, buttons, quick replies, inside Meta's 24-hour window (`400 dm_window_blocked` outside it). A Facebook connection made before 11 December 2026 must be reconnected once: `403 messenger_reconnect_required` with a `reconnect_url` to give the user. Full reference: https://docs.upload-post.com/api/messenger-dms
+
 ## Upload-Post phone numbers (not a platform)
 
 A phone number bought inside Upload-Post (paid plans, $3-$30/month) is not a publishing destination either: it never goes in `platform[]`. Use it to connect WhatsApp (choose **Phone call** in Meta's window; the code appears in the dashboard and in `GET /codes`), receive and send SMS, forward calls and take voicemail. No emergency calls (112/911).

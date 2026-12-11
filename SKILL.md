@@ -1,6 +1,6 @@
 ---
 name: upload-post
-description: "Upload content to social media platforms via Upload-Post API. Use when posting videos, photos, text, or documents to TikTok, Instagram, YouTube, LinkedIn, Facebook, X (Twitter), Threads, Pinterest, Reddit, Bluesky, Telegram, or Google Business. Supports scheduling, a queue that can fill itself with the best times to post, paid partnership labels, editing/reposting/deleting live posts, analytics, FFmpeg processing, upload history, comments and replies, Instagram, Bluesky and WhatsApp DMs (WhatsApp Business messaging with templates), Upload-Post phone numbers (buy a number for WhatsApp, SMS and calls; read verification codes), account-wide Instagram AutoDM rules, webhooks with a delivery log, LinkedIn mentions, Telegram chat and bot management, Bluesky reads and drafts, Google Business posts, reviews, performance and location info, and YouTube channel management (playlists, captions, comment inbox and moderation, channel settings, search, live broadcasts and live chat), Telegram incoming messages, payments and Business, and team roles with post approvals."
+description: "Upload content to social media platforms via Upload-Post API. Use when posting videos, photos, text, or documents to TikTok, Instagram, YouTube, LinkedIn, Facebook, X (Twitter), Threads, Pinterest, Reddit, Bluesky, Telegram, or Google Business. Supports scheduling, a queue that can fill itself with the best times to post, paid partnership labels, editing/reposting/deleting live posts, analytics, FFmpeg processing, upload history, comments and replies, Instagram, Bluesky, WhatsApp and Facebook Messenger DMs (WhatsApp Business messaging with templates; Messenger from the connected Facebook Page), Upload-Post phone numbers (buy a number for WhatsApp, SMS and calls; read verification codes), account-wide Instagram AutoDM rules, webhooks with a delivery log, LinkedIn mentions, Telegram chat and bot management, Bluesky reads and drafts, Google Business posts, reviews, performance and location info, and YouTube channel management (playlists, captions, comment inbox and moderation, channel settings, search, live broadcasts and live chat), Telegram incoming messages, payments and Business, and team roles with post approvals."
 ---
 
 # Upload-Post API
@@ -55,10 +55,10 @@ The `user` parameter in all endpoints refers to your **profile name** (not usern
 | `/uploadposts/pinterest/boards` | GET | List Pinterest boards |
 | `/uploadposts/post-analytics/<request_id>` | GET | Per-post metrics of an upload |
 | `/uploadposts/comments` | GET | List comments of a post, or the replies under one comment |
-| `/uploadposts/dms/send` | POST | Send an Instagram, Bluesky or WhatsApp DM (or a sender action) |
-| `/uploadposts/dms/conversations` | GET | List Instagram, Bluesky or WhatsApp DM conversations |
+| `/uploadposts/dms/send` | POST | Send an Instagram, Bluesky, WhatsApp or Messenger DM (or a sender action) |
+| `/uploadposts/dms/conversations` | GET | List Instagram, Bluesky, WhatsApp or Messenger DM conversations |
 | `/uploadposts/dms/templates` | GET / POST / DELETE | WhatsApp message templates (list, create, delete) |
-| `/uploadposts/dms/media` | GET / POST | WhatsApp media: download a received file (`media_id`) / upload one to send |
+| `/uploadposts/dms/media` | GET / POST | WhatsApp media: download a received file (`media_id`) / upload one to send; Messenger: upload a file (`attachment_id`) |
 | `/uploadposts/phone-numbers` | GET | Your Upload-Post phone numbers (`/config`, `/countries`, `/available`, `/purchase`, `/kyc`, `/usage`; per number `/<id>`, `/sms`, `/messages`, `/calls`, `/codes`, `/voice`, `/whatsapp/prepare`, `/port-out`, `/remediate`; KYC links `/kyc/share`) |
 | `/uploadposts/autodms/rules` | GET / POST | List / create account-wide Instagram AutoDM rules |
 | `/uploadposts/autodms/rules/pause` · `resume` · `delete` | POST | Manage a rule (`{"rule_id": ...}`) |
@@ -201,7 +201,7 @@ Parameters:
 | Telegram | ✓ | ✓ | ✓ | ✓ |
 | Google Business | ✓ | ✓ | ✓ | - |
 
-**Messaging only (not an `/upload` destination):** WhatsApp, through the DM endpoints (`platform=whatsapp`); see [Direct Messages](#direct-messages-instagram-bluesky-whatsapp).
+**Messaging only (not an `/upload` destination):** WhatsApp, through the DM endpoints (`platform=whatsapp`); see [Direct Messages](#direct-messages-instagram-bluesky-whatsapp-messenger). Facebook Messenger uses the same DM endpoints with `platform=facebook` (the profile's Facebook Page).
 
 ## Upload History
 
@@ -346,7 +346,7 @@ curl "https://api.upload-post.com/api/uploadposts/comments?platform=instagram&us
 - Errors: `400 invalid_comment_id`, `404 comment_not_found` (Instagram/Facebook), `404 linkedin_comment_not_found`, `403 linkedin_personal_not_supported` (personal profile), `403 linkedin_page_access_denied` (no longer Page admin: reconnect). A comment without replies is `200` with `comments: []`.
 - Reply with `POST /api/uploadposts/comments/create` (`platform`, `user`, `comment_id`, `message`, plus `post_id` where needed).
 
-## Direct Messages (Instagram, Bluesky, WhatsApp)
+## Direct Messages (Instagram, Bluesky, WhatsApp, Messenger)
 
 ```bash
 curl -X POST "https://api.upload-post.com/api/uploadposts/dms/send" \
@@ -382,6 +382,20 @@ curl -X POST "https://api.upload-post.com/api/uploadposts/dms/send" \
 - Outside the window only an approved `template` goes out (`400 whatsapp_template_required`, then `dm_window_blocked` for free text until they write again). Templates: `GET /dms/templates?platform=whatsapp&user=`, `POST` `{platform, user, name, category (UTILITY|MARKETING|AUTHENTICATION), language, body + examples | components}` (starts `PENDING`), `DELETE ?name=`.
 - Conversations (`GET /dms/conversations?platform=whatsapp&user=`): only messages since the number was connected, kept 90 days; each chat has `window_open_until`. Received media come as `media_id`: download with `GET /dms/media?platform=whatsapp&user=&media_id=`; upload a file to send with `POST /dms/media` (multipart `file`).
 - Errors: `400 whatsapp_not_connected`, `whatsapp_invalid_recipient`, `whatsapp_undeliverable`, `whatsapp_invalid_request`, `whatsapp_api_error`; `401 whatsapp_reauth_required` (reconnect); `429` daily DM limit (shared with Instagram), `dm_rate_limited`, `dm_send_in_progress`; `502 whatsapp_unreachable`. Docs: https://docs.upload-post.com/api/whatsapp-dms
+
+**Messenger** (`platform: "facebook"`): the Messenger inbox of the Facebook Page connected to the profile (`page_id` for another connected Page). Same endpoints as above.
+
+```bash
+curl -X POST "https://api.upload-post.com/api/uploadposts/dms/send" \
+  -H "Authorization: Apikey YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"platform": "facebook", "user": "profile_name", "recipient_id": "PSID", "message": "Thanks for writing! Which size?", "quick_replies": ["S", "M", "L"]}'
+```
+
+- `recipient_id` is the person's PSID (`sender.id` of the `dm_received` webhook, or the participant id in `GET /dms/conversations?platform=facebook&user=`). Text up to 2,000 characters; `attachments` `[{"type": "image|video|audio|file", "url": "https://..."}]` or `{"attachment_id": "..."}` from `POST /dms/media` (multipart `file`, `platform=facebook`, up to 25 MB); up to 3 `buttons` `{title, url}` or `{title, payload}` (need `message`, up to 640 characters); up to 13 `quick_replies` (strings or `{title, payload}`); `reply_to` (message id to quote); `sender_action` `typing_on`, `typing_off` or `mark_seen`.
+- People write first. Messages only go out within 24 hours of their last message to the Page: outside it `400 dm_window_blocked` until they write again.
+- **Facebook connected before 11 December 2026:** the first Messenger call answers `403 messenger_reconnect_required` with a `reconnect_url`. Give that link to the user: they reconnect Facebook once (same Page, accept the Messenger permissions) and then it works. Publishing is not affected. `401 messenger_reauth_required`: reconnect the Page.
+- Conversations come with each person's name and picture; incoming messages also arrive as `dm_received` with `platform: "facebook"`. Docs: https://docs.upload-post.com/api/messenger-dms
 
 ## Phone Numbers (WhatsApp, SMS, calls)
 
@@ -492,7 +506,7 @@ Configure with `POST /api/uploadposts/users/notifications`:
  "webhook_events": {"upload_completed": true, "dm_received": true, "comment_received": true}}
 ```
 
-Events: `upload_completed`, `social_account_connected`, `social_account_disconnected`, `social_account_reauth_required`, `dm_received` (Instagram, WhatsApp, Telegram; Bluesky checked every 5 minutes), `comment_received`, `telegram_update`, Google Business `review_received`, `review_updated`, `customer_media_received`, `listing_google_update`, `listing_duplicate`, `listing_control_changed`, `post_analytics_updated`, `youtube_video_published`, `youtube_video_updated`, the approval events `post_approval_requested`, `post_approved`, `post_rejected`, `post_approval_expired`, and the phone number events `sms_received`, `call_received`, `voicemail_received`, `phone_number_activated`, `phone_number_declined`, `phone_number_released`, `phone_number_port_out`, `phone_number_kyc_comment`, `phone_number_kyc_resubmitted`. Omitted or empty `webhook_events` = every event except the opt-in ones (`dm_received`, `comment_received`, `telegram_update`, the Google Business events, `post_analytics_updated`, YouTube, approval and phone number events), which only arrive if listed. Signed with HMAC-SHA256: `X-Upload-Post-Signature: sha256=HMAC(webhook_secret, "{timestamp}.{raw_body}")` with `X-Upload-Post-Timestamp`; the secret is `notifications.webhook_secret` from `GET /uploadposts/users/notifications`.
+Events: `upload_completed`, `social_account_connected`, `social_account_disconnected`, `social_account_reauth_required`, `dm_received` (Instagram, WhatsApp, Messenger, Telegram; Bluesky checked every 5 minutes), `comment_received`, `telegram_update`, Google Business `review_received`, `review_updated`, `customer_media_received`, `listing_google_update`, `listing_duplicate`, `listing_control_changed`, `post_analytics_updated`, `youtube_video_published`, `youtube_video_updated`, the approval events `post_approval_requested`, `post_approved`, `post_rejected`, `post_approval_expired`, and the phone number events `sms_received`, `call_received`, `voicemail_received`, `phone_number_activated`, `phone_number_declined`, `phone_number_released`, `phone_number_port_out`, `phone_number_kyc_comment`, `phone_number_kyc_resubmitted`. Omitted or empty `webhook_events` = every event except the opt-in ones (`dm_received`, `comment_received`, `telegram_update`, the Google Business events, `post_analytics_updated`, YouTube, approval and phone number events), which only arrive if listed. Signed with HMAC-SHA256: `X-Upload-Post-Signature: sha256=HMAC(webhook_secret, "{timestamp}.{raw_body}")` with `X-Upload-Post-Timestamp`; the secret is `notifications.webhook_secret` from `GET /uploadposts/users/notifications`.
 
 - **At least once.** A timeout (15 s total), connection error, `5xx`, `408` or `429` is retried: 6 attempts over ~8.5 h (+1 min, +5 min, +30 min, +2 h, +6 h), same body and same `X-Upload-Post-Delivery` id (deduplicate by it); `X-Upload-Post-Attempt` is 1-6. Other `4xx` are final; `3xx` counts as delivered (redirects are not followed). No ordering guarantee.
 - After 5 consecutive failures the webhook pauses 30 min; events during the pause are queued, not lost. Pending after 24 h = `failed`.
