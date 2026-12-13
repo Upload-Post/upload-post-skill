@@ -60,7 +60,7 @@ The `user` parameter in all endpoints refers to your **profile name** (not usern
 | `/uploadposts/dms/templates` | GET / POST / DELETE | WhatsApp message templates (list, create, delete) |
 | `/uploadposts/dms/media` | GET / POST | WhatsApp media: download a received file (`media_id`) / upload one to send; Messenger: upload a file (`attachment_id`) |
 | `/uploadposts/phone-numbers` | GET | Your Upload-Post phone numbers (`/config`, `/countries`, `/available`, `/purchase`, `/kyc`, `/usage`; per number `/<id>`, `/sms`, `/messages`, `/calls`, `/codes`, `/voice`, `/whatsapp/prepare`, `/port-out`, `/remediate`; KYC links `/kyc/share`) |
-| `/uploadposts/autodms/rules` | GET / POST | List / create account-wide AutoDM rules (Instagram account or Facebook Page) |
+| `/uploadposts/autodms/rules` | GET / POST | List / create account-wide AutoDM rules (Instagram, Facebook Page, TikTok, YouTube, Threads, Bluesky) |
 | `/uploadposts/autodms/rules/pause` · `resume` · `delete` | POST | Manage a rule (`{"rule_id": ...}`) |
 | `/uploadposts/users/notifications` | GET / POST | Webhook URL and events |
 | `/uploadposts/webhooks/deliveries` | GET | Webhook delivery log (7 days) |
@@ -447,7 +447,7 @@ curl -X POST "https://api.upload-post.com/api/uploadposts/autodms/start" \
 
 A Facebook connection older than Messenger (before 11 December 2026) logs `messenger_reconnect_required` (`GET /autodms/logs?monitor_id=`, and `private_reply_error` in `GET /autodms/status`); a `private_reply` monitor stops with that `stop_reason`. Reconnect Facebook on the profile and start it again. Docs: https://docs.upload-post.com/api/autodms
 
-## AutoDM: Account-Wide Rules (Instagram, Facebook Pages)
+## AutoDM: Account-Wide Rules (Instagram, Facebook Pages, TikTok, YouTube, Threads, Bluesky)
 
 One rule answers with a DM every comment on any post or reel of the Instagram account (present and future), plus story replies, story mentions and DMs with a keyword. Rules never expire, do not count towards the 2 per-post monitors per profile per day, and run from Meta webhooks only.
 
@@ -481,6 +481,17 @@ curl -X POST "https://api.upload-post.com/api/uploadposts/autodms/rules" \
   -d '{"profile_username": "profile_name", "platform": "facebook", "page_id": "1234567890",
        "reply_message": "Here is your free guide!", "reply_mode": "both",
        "public_reply_message": "Sent you the link in Messenger!"}'
+```
+
+TikTok, YouTube, Threads, Bluesky: `"platform": "tiktok"` (or `youtube`, `threads`, `bluesky`) answers each new comment on the account with a public reply under it (trigger `comment` and `reply_mode` `public_reply` only, no `buttons`). `reply_message` up to 150 (TikTok), 1,000 (YouTube), 500 (Threads) or 300 (Bluesky) characters; optional `reply_messages` (up to 5 texts in total, rotated) and `monitoring_interval` (minutes; default and minimum 15, YouTube 30; max 1440). There are no comment webhooks: the rule checks the account's posts of the last 7 days (newest 10; YouTube: the channel's newest 50 comment threads) and answers only comments written after it was created or resumed, never the account's own; at most 25 replies per check (YouTube 10), same cooldown and daily DM allowance as Instagram. TikTok needs a Business connection with comment access (`400 reconnect_required`); Threads needs the read-replies permission (`threads_read_replies_required`). Rules show `polling` (`last_poll_at`, `next_poll_at`, `last_error`); `stop_reason: reconnect_required` means reconnect, then resume. X and LinkedIn are not supported.
+
+```bash
+curl -X POST "https://api.upload-post.com/api/uploadposts/autodms/rules" \
+  -H "Authorization: Apikey YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"profile_username": "profile_name", "platform": "tiktok", "trigger_keywords": ["guide"],
+       "reply_message": "Done! The link is in my bio",
+       "reply_messages": ["Sent! Check the link in my bio"], "monitoring_interval": 15}'
 ```
 
 ## Telegram (your own bot)
