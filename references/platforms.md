@@ -79,8 +79,17 @@ Thread behavior: Long text auto-splits at 280 chars. Media attaches to first twe
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `threads_title` | String | Override title |
+| `threads_location_id` | String | Tag a place: numeric id from `GET /api/uploadposts/threads/locations?q=` |
+| `threads_share_to_instagram` | Boolean | Also share the post to the account's Instagram Story; the result carries `crossreshare_to_ig_status` (SUCCESS / FAILED) |
+| `threads_share_to_instagram_dark_mode` | Boolean | Same, with the Story in dark mode |
+| `threads_enable_reply_approvals` | Boolean | Replies wait for approval (`GET /api/uploadposts/threads/pending-replies`) |
+| `threads_allowlisted_country_codes` | String | Show the post only in these countries, e.g. `US,CA` (accounts Meta made eligible: `GET /api/uploadposts/threads/geo-gating`; otherwise `threads_geo_gating_not_eligible`) |
+| `threads_gif_id` | String | Text posts: GIPHY GIF id |
+| `threads_spoiler_media` | Boolean | Blur images/video as a spoiler |
+| `threads_text_spoilers` | JSON | Up to 10 `[{"offset": 0, "length": 5}]` spoiler ranges of the first post's text |
+| `threads_ghost_post` | Boolean | Text post (up to 500 chars) archived after 24 h; only text spoilers can go with it |
 
-Supports mixed carousels (photos + videos).
+Supports mixed carousels (photos + videos). Location and share to Instagram need a Threads connection made after 2026-12-17: older ones fail that post with `account_permission_denied` until Threads is reconnected. An invalid value answers `400 threads_invalid_field` before anything is queued.
 
 ## Pinterest
 

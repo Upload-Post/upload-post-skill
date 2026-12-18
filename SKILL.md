@@ -1,6 +1,6 @@
 ---
 name: upload-post
-description: "Upload content to social media platforms via Upload-Post API. Use when posting videos, photos, text, or documents to TikTok, Instagram, YouTube, LinkedIn, Facebook, X (Twitter), Threads, Pinterest, Reddit, Bluesky, Telegram, or Google Business. Supports scheduling, a queue that can fill itself with the best times to post, paid partnership labels, editing/reposting/deleting live posts, analytics, FFmpeg processing, upload history, comments and replies, Instagram, Bluesky, WhatsApp and Facebook Messenger DMs (WhatsApp Business messaging with templates; Messenger from the connected Facebook Page), Upload-Post phone numbers (buy a number for WhatsApp, SMS and calls; read verification codes), account-wide Instagram AutoDM rules, webhooks with a delivery log, LinkedIn mentions, Telegram chat and bot management, Bluesky reads and drafts, Google Business posts, reviews, performance and location info, and YouTube channel management (playlists, captions, comment inbox and moderation, channel settings, search, live broadcasts and live chat), Telegram incoming messages, payments and Business, and team roles with post approvals."
+description: "Upload content to social media platforms via Upload-Post API. Use when posting videos, photos, text, or documents to TikTok, Instagram, YouTube, LinkedIn, Facebook, X (Twitter), Threads, Pinterest, Reddit, Bluesky, Telegram, or Google Business. Supports scheduling, a queue that can fill itself with the best times to post, paid partnership labels, editing/reposting/deleting live posts, analytics, FFmpeg processing, upload history, comments and replies, Instagram, Bluesky, WhatsApp and Facebook Messenger DMs (WhatsApp Business messaging with templates; Messenger from the connected Facebook Page), Upload-Post phone numbers (buy a number for WhatsApp, SMS and calls; read verification codes), account-wide Instagram AutoDM rules, webhooks with a delivery log, LinkedIn mentions, Telegram chat and bot management, Bluesky reads and drafts, Threads search, mentions, profile discovery and location tags, Google Business posts, reviews, performance and location info, and YouTube channel management (playlists, captions, comment inbox and moderation, channel settings, search, live broadcasts and live chat), Telegram incoming messages, payments and Business, and team roles with post approvals."
 ---
 
 # Upload-Post API
@@ -80,6 +80,7 @@ The `user` parameter in all endpoints refers to your **profile name** (not usern
 | `/uploadposts/posts/repost` | POST | Repost (LinkedIn, X, Threads) or forward/copy (Telegram) |
 | `/uploadposts/posts/unpublish` | POST | Delete a live post |
 | `/uploadposts/telegram/*` | GET / POST / PATCH / DELETE | Telegram chat, members, invite links, topics, bot profile and commands |
+| `/uploadposts/threads/*` | GET | Threads mentions, keyword search, public profiles and posts, locations, ghost posts, geo-gating, pending replies |
 | `/uploadposts/bluesky/*` | GET / POST | Bluesky profiles, search, notifications, profile/settings, drafts |
 | `/uploadposts/google-business/*` | GET / PATCH | Google Business posts, reviews, gallery, performance, location info |
 | `/uploadposts/youtube/*` | GET / POST / PATCH / PUT / DELETE | YouTube videos, quota, playlists, captions, comments, channel, search, live |
@@ -253,7 +254,7 @@ curl -X POST "https://api.upload-post.com/api/uploadposts/posts/edit" \
 
 - Edit: Facebook `message`, LinkedIn `commentary`, X `text` (Premium, edit window), YouTube `title`/`description`/`tags`/`privacyStatus`/`hasPaidProductPlacement`, Google Business `summary`/`cta_type`/`cta_url`/`event_*`/`offer_*` (`post_id` = `accounts/…/locations/…/localPosts/…`), Telegram `text`/`caption`, `telegram_reply_markup`, `action` = `pin`/`unpin`/`stop_poll`/`edit_live_location`/`stop_live_location`, `telegram_media` (replace the media; send `caption` or `telegram_remove_caption`).
 - Repost: LinkedIn (`commentary`), X, Threads; Telegram forwards or copies with `mode` (`forward`/`copy`), `target_chat_id` or `target_user` (another profile), `post_ids` (1-100) or `all_messages`, and for a copy `caption`.
-- Unpublish (`platform`, `user`, `post_id`): not Instagram, TikTok or Threads. Telegram: `delete_all_messages=true` deletes every message of the post (album, caption rest, first comment); bots can delete for 48 h.
+- Unpublish (`platform`, `user`, `post_id`): not Instagram, TikTok or Reddit. Threads: `post_id` = the numeric media id; 100 deletions (posts and replies) per account per 24 h (`429 threads_rate_limited`); a connection made before 2026-12-17 answers `403 threads_reconnect_required` until Threads is reconnected once. Telegram: `delete_all_messages=true` deletes every message of the post (album, caption rest, first comment); bots can delete for 48 h.
 
 ## Check Upload Status
 
@@ -504,6 +505,24 @@ Management (`user` = profile; the bot needs the matching admin right): `GET|PATC
 - **Stars and payments**: `GET /telegram/stars`, `/stars/transactions`; `POST /telegram/invoices` and `/invoice-links`, `/stars/refund`, `/stars/subscription`; automatic pre-checkout rules `GET|PUT /telegram/payments/settings` (need incoming updates on), failures in `/payments/unanswered`; gifts `GET /telegram/gifts`, `/gifts/owned`, `/gifts/unique`. `POST /telegram/gifts` and `/gifts/premium` spend the bot's Stars: confirm with the user first.
 - **Telegram Business** (a Business account connected to the bot): `GET /telegram/business-connections`, `GET|PATCH /business-profile`, `POST|PATCH|DELETE /business-stories` (+ `/repost`), `GET|POST /business-gifts`, `GET /business-stars`, `POST /business-stars/transfer`.
 - **Paid broadcast**: `telegram_allow_paid_broadcast=true` lets a post go above 30 messages per second for 0.1 Stars per message from the bot's balance. Telegram only allows it for bots with at least 100,000 Stars and 100,000 monthly active users; otherwise the Telegram result fails with `telegram_paid_broadcast_not_allowed`: send it again without the option.
+
+## Threads Reads, Replies and Deletes
+
+All `GET /api/uploadposts/threads/...` with `user=profile_name`. Lists answer `items`, `next_cursor`, `previous_cursor`, `has_more`; page with `limit` (1-100, default 25) and `after`/`before`; `since`/`until` (Unix or `YYYY-MM-DD`). Answers are cached briefly (`cached: true`).
+
+```bash
+curl "https://api.upload-post.com/api/uploadposts/threads/search?user=profile_name&q=coffee&search_type=RECENT" \
+  -H "Authorization: Apikey YOUR_KEY"
+```
+
+- `/threads/mentions`: public posts by others that tag the account.
+- `/threads/search?q=` (max 200 chars): public posts; `search_type` `TOP`|`RECENT`, `search_mode` `KEYWORD`|`TAG` (topic tags), `media_type` `TEXT`|`IMAGE`|`VIDEO`, `author_username`; `after` only. Threads counts every search that returns posts against 2,200 per account per 24 h. `/threads/search/recent`: recently searched keywords.
+- `/threads/profiles/<username>` and `/threads/profiles/<username>/posts`: public profiles with at least 1,000 followers only; 1,000 lookups per account per 24 h.
+- `/threads/locations?q=` (or `latitude` + `longitude`) and `/threads/locations/<id>`: places to tag with `threads_location_id` on upload.
+- `/threads/ghost-posts`, `/threads/geo-gating` (`eligible`: can use `threads_allowlisted_country_codes`), `/threads/pending-replies?post_id=` (replies waiting on a post published with `threads_enable_reply_approvals=true`; `approval_status` `pending`|`ignored`; approve or ignore each with `POST /uploadposts/comments/action`, `action` `approve`/`ignore`).
+- Reply to any post found by mentions, search or profile posts: `POST /uploadposts/comments/create` with `platform=threads`, `post_id` = its numeric `id`, `message`.
+- Delete your own posts with `/posts/unpublish` and your own replies with `DELETE /uploadposts/comments/delete` (`platform=threads`, `comment_id`); 100 deletions per 24 h.
+- A connection made before these permissions (2026-12-17) answers `403 threads_reconnect_required` with `required_permission`: reconnect Threads once.
 
 ## Bluesky Reads and Drafts
 

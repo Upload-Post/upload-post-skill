@@ -28,6 +28,7 @@ A skill for AI agents (Claude Code, Clawdbot, etc.) to upload content to social 
 - Analytics retrieval (including TikTok drafts once published)
 - Upload history tracking
 - Comments and replies (Instagram, Facebook, LinkedIn, TikTok, Threads, YouTube)
+- Threads: keyword and topic tag search, mentions, public profile lookup, location tags, share to the Instagram Story, reply approvals, geo-gating, and deleting posts and replies
 - Instagram, Bluesky, Telegram, WhatsApp and Facebook Messenger direct messages (WhatsApp Business: templates outside the 24-hour window, received media; Messenger from the connected Facebook Page)
 - Upload-Post phone numbers: buy a number (paid plans) to connect WhatsApp, receive and send SMS, forward calls and take voicemail; verification codes by API
 - Account-wide AutoDM rules: Instagram (every post, story replies, story mentions, keyword DMs), Facebook Pages, and public auto-replies on TikTok, YouTube, Threads and Bluesky
