@@ -1,6 +1,6 @@
 ---
 name: upload-post
-description: "Upload content to social media platforms via Upload-Post API. Use when posting videos, photos, text, or documents to TikTok, Instagram, YouTube, LinkedIn, Facebook, X (Twitter), Threads, Pinterest, Reddit, Bluesky, Telegram, or Google Business. Supports scheduling, a queue that can fill itself with the best times to post, paid partnership labels, editing/reposting/deleting live posts, analytics, FFmpeg processing, upload history, comments and replies, Instagram, Bluesky, WhatsApp and Facebook Messenger DMs (WhatsApp Business messaging with templates; Messenger from the connected Facebook Page), Upload-Post phone numbers (buy a number for WhatsApp, SMS and calls; read verification codes), account-wide Instagram AutoDM rules, webhooks with a delivery log, LinkedIn mentions, Telegram chat and bot management, Bluesky reads and drafts, Threads search, mentions, profile discovery and location tags, Google Business posts, reviews, performance and location info, and YouTube channel management (playlists, captions, comment inbox and moderation, channel settings, search, live broadcasts and live chat), Telegram incoming messages, payments and Business, and team roles with post approvals."
+description: "Upload content to social media platforms via Upload-Post API. Use when posting videos, photos, text, or documents to TikTok, Instagram, YouTube, LinkedIn, Facebook, X (Twitter), Threads, Pinterest, Reddit, Bluesky, Telegram, or Google Business. Supports scheduling, a queue that can fill itself with the best times to post, paid partnership labels, editing/reposting/deleting live posts, analytics, ads (TikTok, Pinterest, ChatGPT and X), FFmpeg processing, upload history, comments and replies, Instagram, Bluesky, WhatsApp and Facebook Messenger DMs (WhatsApp Business messaging with templates; Messenger from the connected Facebook Page), Upload-Post phone numbers (buy a number for WhatsApp, SMS and calls; read verification codes), account-wide Instagram AutoDM rules, webhooks with a delivery log, LinkedIn mentions, Telegram chat and bot management, Bluesky reads and drafts, Threads search, mentions, profile discovery and location tags, Google Business posts, reviews, performance and location info, and YouTube channel management (playlists, captions, comment inbox and moderation, channel settings, search, live broadcasts and live chat), Telegram incoming messages, payments and Business, and team roles with post approvals."
 ---
 
 # Upload-Post API
@@ -69,6 +69,7 @@ The `user` parameter in all endpoints refers to your **profile name** (not usern
 | `/uploadposts/webhooks/subscriptions` | GET / POST | Extra webhook destinations with their own events (not generally available yet) |
 | `/uploadposts/teams/roles` · `/teams/members` · `/teams/audit` | GET | Team roles, members and activity log |
 | `/uploadposts/approvals` | GET | Posts waiting for approval (not generally available yet) |
+| `/uploadposts/ads/<platform>/*` | GET / POST / PATCH / DELETE | Ads on `tiktok`, `pinterest`, `chatgpt` and `x`: connect link or accounts, boost, campaigns, metrics |
 | `/uploadposts/reddit/detailed-posts` | GET | Get Reddit posts with media |
 | `/uploadposts/ffmpeg/jobs/upload` | POST | Start an FFmpeg job |
 | `/uploadposts/ffmpeg/jobs/<job_id>` | GET | FFmpeg job status |
@@ -586,6 +587,16 @@ Team members act on the owner's account with the header `X-Act-As-User: <owner e
 - **End-client approval** (with approvals on): `POST /uploadposts/users/generate-jwt` with `client_approval: true` lets the client of that profile approve or reject its pending posts from the connect page (`GET /approvals/client`, `POST /approvals/client/<approval_id>/approve` with `version`, `/reject` with `comment`; Bearer = that profile JWT).
 - Members limited to some profiles only see and post to those (`403 team_profile_forbidden`); on Facebook and LinkedIn they can only use the Page pinned to their profile (`403 team_page_not_pinned` until the owner pins one, `403 team_page_forbidden` for another Page). A role without the permission gets `403 team_role_forbidden`.
 - Approval webhook events (opt-in): `post_approval_requested`, `post_approved`, `post_rejected`, `post_approval_expired`, body `{event, user_email, profile_username, approval: {...}, created_at}`.
+
+## Ads
+
+Run ads with the same API key on the ad account the user connected: **TikTok Ads** (`/uploadposts/ads/tiktok`, [docs](https://docs.upload-post.com/api/tiktok-ads)), **Pinterest Ads** (`/uploadposts/ads/pinterest`, [docs](https://docs.upload-post.com/api/pinterest-ads)), **ChatGPT Ads** (`/uploadposts/ads/chatgpt`, [docs](https://docs.upload-post.com/api/chatgpt-ads)) and **X Ads** (`/uploadposts/ads/x`, [docs](https://docs.upload-post.com/api/x-ads)). With the MCP server: `tiktok_ads_read` / `manage_tiktok_ads`, `pinterest_ads_read` / `manage_pinterest_ads`, `chatgpt_ads_read` / `manage_chatgpt_ads` and `x_ads_read` / `manage_x_ads`.
+
+- The platform charges the ad spend to the user's own ad account; Upload-Post never does.
+- Campaigns and ads are created paused unless the request says otherwise. Turning one on spends the user's money: show the budget, dates and targeting, and get a yes first.
+- `GET /uploadposts/ads/<platform>/accounts` lists the connected ad accounts. `404` = none connected.
+
+Boosting a post on X, step by step (API and MCP): [references/x-ads.md](references/x-ads.md).
 
 ## Platform-Specific Parameters
 
