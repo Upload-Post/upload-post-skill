@@ -41,7 +41,7 @@ A skill for AI agents (Claude Code, Clawdbot, etc.) to upload content to social 
 - Bluesky: profiles, search, notifications, drafts
 - Google Business: recurring posts, posts, reviews, performance, location info
 - YouTube: playlists, captions, comment inbox and moderation, channel settings, search, live broadcasts and chat, daily allowance
-- Ads on TikTok, Pinterest, ChatGPT and X from your own ad account: boost posts, build campaigns, read metrics (created paused)
+- Ads on TikTok, Pinterest, ChatGPT, X and LinkedIn from your own ad account: boost posts, build campaigns, read metrics (created paused)
 - Team roles, activity log and post approvals, including approval by your end client (not generally available yet)
 
 ## Installation
